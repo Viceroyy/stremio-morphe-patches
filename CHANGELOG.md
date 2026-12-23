@@ -1,3 +1,14 @@
+## [1.1.0](https://github.com/Viceroyy/stremio-morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+### ✨ New Features
+
+* Add `Disable promotions` patch ([e5f35d7](https://github.com/Viceroyy/stremio-morphe-patches/commit/e5f35d76f6160df895a9e311da39a1e4fb4a0e26))
+* Add `Disable update check` patch ([c1ecfa9](https://github.com/Viceroyy/stremio-morphe-patches/commit/c1ecfa95510e38fe077a101bf01698e77727aadd))
+
+### 🚀 Updated App Support
+
+* Support Stremio 2.8.0-beta.2 ([a29ae31](https://github.com/Viceroyy/stremio-morphe-patches/commit/a29ae3173a088709cb6efad42315284a824b557d))
+
 ## 1.0.0 (2026-12-23)
 
 ### ✨ New Features
