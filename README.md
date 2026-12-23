@@ -7,6 +7,7 @@
 | Skip segments | Skips intros, recaps, credits and more using IntroDB and Anime-Skip, marks them on the seek bar, and offers an Undo. |
 | Seek bar previews | Shows a frame of the video, the segment and the time above the seek bar while scrubbing. |
 | Sync subtitles to speech | Finds the delay of addon subtitles by matching their lines with the voices in the video. |
+| Disable update check | Stops the app from looking for updates and asking to install them. Only the 2.8.0 betas do that. |
 | Install as a separate app | Off by default. Installs beside the original Stremio as "Stremio Patches", with its own sign-in. |
 
 Supported versions: **2.8.0-beta.2**, **2.8.0-beta.1** and **2.7.1**.
