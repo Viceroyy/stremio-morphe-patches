@@ -26,7 +26,7 @@ body:
     attributes:
       label: Versions
       description: The versions of Stremio, the patches and Android.
-      placeholder: Stremio 2.8.0-beta.1, patches 1.0.0, Android 16
+      placeholder: Stremio 2.8.0-beta.2, patches 1.0.0, Android 16
     validations:
       required: true
   - type: dropdown

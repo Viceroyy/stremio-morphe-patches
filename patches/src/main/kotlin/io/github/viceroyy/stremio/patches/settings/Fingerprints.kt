@@ -3,6 +3,7 @@ package io.github.viceroyy.stremio.patches.settings
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterWithin
 import app.morphe.patcher.anyInstruction
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
@@ -14,16 +15,11 @@ import com.android.tools.smali.dexlib2.Opcode
 // region Components, in both versions.
 
 /** A row with a switch: label, checked, listener, composer, changed. */
-internal object ToggleCallFingerprint : Fingerprint(
-    returnType = "Ljava/lang/Object;",
-    filters = listOf(
-        string("SSA / ASS Subtitles"),
-        methodCall(
-            opcode = Opcode.INVOKE_STATIC,
-            parameters = listOf("Ljava/lang/String;", "Z", "L", "L", "I"),
-            returnType = "V"
-        )
-    )
+internal object ToggleFingerprint : Fingerprint(
+    isStatic = true,
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "Z", "L", "L", "I"),
+    filters = listOf(anyInstruction(literal(-891427508), literal(1076494820)))
 )
 
 /** A row with a text and a dialog to change it: label, state, title of the dialog, listener, composer, changed. */
@@ -115,12 +111,17 @@ internal object SectionEntryFingerprint : Fingerprint(
     )
 )
 
-/** Adds the content of a section to its page. The match is the playback section, followed by its call. */
+/**
+ * Adds the content of a section to its page. The matches are the open section, a switch over it and a call that
+ * adds the content. The keys here change whenever the app changes the page, so none is used.
+ */
 internal object SectionPageFingerprint : Fingerprint(
     returnType = "Ljava/lang/Object;",
     parameters = listOf("Ljava/lang/Object;"),
     filters = listOf(
-        literal(-609596466),
+        fieldAccess(type = { SectionsFingerprint.classDef.type }, opcode = Opcode.IGET_OBJECT),
+        methodCall(name = "ordinal"),
+        opcode(Opcode.PACKED_SWITCH),
         methodCall(opcode = Opcode.INVOKE_STATIC, parameters = listOf("L", "L"), returnType = "V")
     )
 )

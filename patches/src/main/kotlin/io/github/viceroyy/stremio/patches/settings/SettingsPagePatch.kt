@@ -61,9 +61,7 @@ internal val settingsPagePatch = patch {
 
 /** Connects the methods of the extension's `Compose` class with the app's composables. */
 private fun implementComponents(section: Method, hasSectionPages: Boolean) {
-    val toggle = ToggleCallFingerprint.let {
-        it.method.getInstruction(it.instructionMatches.last().index).getReference<MethodReference>()!!
-    }
+    val toggle = ToggleFingerprint.method
     val textInput = TextInputFingerprint.method
     val listenerType = toggle.parameterTypes[2].toString()
     val composerType = toggle.parameterTypes[3].toString()
@@ -308,10 +306,10 @@ private fun addSection() {
 /** Replaces the content of the page when the added section is open. */
 private fun addSectionPage() {
     val method = SectionPageFingerprint.method
-    val addItem = method.getInstruction<FiveRegisterInstruction>(SectionPageFingerprint.instructionMatches.last().index)
-    val sectionIndex = method.indexOfFirst("section") {
-        it.opcode == Opcode.IGET_OBJECT && it.getReference<FieldReference>()?.type == SectionsFingerprint.classDef.type
-    }
+    val sectionIndex = SectionPageFingerprint.instructionMatches.first().index
+    val addItemIndex = SectionPageFingerprint.instructionMatches.last().index
+    val addItem = method.getInstruction<FiveRegisterInstruction>(addItemIndex)
+    method.requireUnchanged(addItem.registerC, sectionIndex + 1, addItemIndex)
     val section = method.getInstruction<TwoRegisterInstruction>(sectionIndex).registerA
     val result = method.instructions.last { it.opcode == Opcode.SGET_OBJECT }.getReference<FieldReference>()!!
 

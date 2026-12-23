@@ -9,7 +9,7 @@
 | Sync subtitles to speech | Finds the delay of addon subtitles by matching their lines with the voices in the video. |
 | Install as a separate app | Off by default. Installs beside the original Stremio as "Stremio Patches", with its own sign-in. |
 
-Supported versions: **2.8.0-beta.1** and **2.7.1**.
+Supported versions: **2.8.0-beta.2**, **2.8.0-beta.1** and **2.7.1**.
 
 This is an unofficial project. It is not affiliated with or endorsed by Stremio, Morphe, IntroDB or Anime-Skip,
 and it contains no part of the Stremio app. Patched apps are not provided: patch your own copy.
@@ -28,7 +28,7 @@ and it contains no part of the Stremio app. Patched apps are not provided: patch
 
 ## Settings
 
-The settings are in Stremio's own settings. In 2.8.0-beta.1 they are a page of their own, **Patches**,
+The settings are in Stremio's own settings. In the 2.8.0 betas they are a page of their own, **Patches**,
 below Playback. In 2.7.1, which has all settings on one page, they are a section below Advanced. Changes
 apply at once.
 
