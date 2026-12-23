@@ -24,7 +24,14 @@ and it contains no part of the Stremio app. Patched apps are not provided: patch
    <a href="https://morphe.software/add-source?github=Viceroyy/stremio-morphe-patches">
      <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
    </a>
-2. Get the APK of a supported version of Stremio.
+2. Download a supported version of Stremio from its own server. Most phones need `arm64-v8a`.
+
+   | Version | arm64-v8a | armeabi-v7a | x86_64 | x86 |
+   | --- | --- | --- | --- | --- |
+   | 2.8.0-beta.2 | [23945729](https://dl.strem.io/android/v2.8.0-beta.2-android/com.stremio.one-2.8.0-beta.2-23945729-arm64-v8a.apk) | [21848577](https://dl.strem.io/android/v2.8.0-beta.2-android/com.stremio.one-2.8.0-beta.2-21848577-armeabi-v7a.apk) | [24994305](https://dl.strem.io/android/v2.8.0-beta.2-android/com.stremio.one-2.8.0-beta.2-24994305-x86_64.apk) | [22897153](https://dl.strem.io/android/v2.8.0-beta.2-android/com.stremio.one-2.8.0-beta.2-22897153-x86.apk) |
+   | 2.8.0-beta.1 | [23945728](https://dl.strem.io/android/v2.8.0-beta.1-android/com.stremio.one-2.8.0-beta.1-23945728-arm64-v8a.apk) | [21848576](https://dl.strem.io/android/v2.8.0-beta.1-android/com.stremio.one-2.8.0-beta.1-21848576-armeabi-v7a.apk) | [24994304](https://dl.strem.io/android/v2.8.0-beta.1-android/com.stremio.one-2.8.0-beta.1-24994304-x86_64.apk) | [22897152](https://dl.strem.io/android/v2.8.0-beta.1-android/com.stremio.one-2.8.0-beta.1-22897152-x86.apk) |
+   | 2.7.1 | [23845729](https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-23845729-arm64-v8a.apk) | [21748577](https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-21748577-armeabi-v7a.apk) | [24894305](https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-24894305-x86_64.apk) | [22797153](https://dl.strem.io/android/v2.7.1-android/com.stremio.one-2.7.1-22797153-x86.apk) |
+
 3. Patch and install it with Morphe Manager. To keep the original Stremio, also select "Install as a
    separate app".
 
