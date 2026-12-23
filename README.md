@@ -7,6 +7,7 @@
 | Skip segments | Skips intros, recaps, credits and more using IntroDB and Anime-Skip, marks them on the seek bar, and offers an Undo. |
 | Seek bar previews | Shows a frame of the video, the segment and the time above the seek bar while scrubbing. |
 | Sync subtitles to speech | Finds the delay of addon subtitles by matching their lines with the voices in the video. |
+| Disable promotions | Hides the popups that Stremio's servers send, such as seasonal addons, discounts and announcements. |
 | Disable update check | Stops the app from looking for updates and asking to install them. Only the 2.8.0 betas do that. |
 | Install as a separate app | Off by default. Installs beside the original Stremio as "Stremio Patches", with its own sign-in. |
 
@@ -44,6 +45,7 @@ apply at once.
 - Previews need a stream that Android itself can decode. Without one, the card shows only the time.
 - Subtitles inside the video are in sync already, so only addon subtitles are matched. A delay changed
   by hand is left alone.
+- "Disable promotions" hides every popup of that kind, so announcements from Stremio do not show either.
 
 ## Privacy
 
