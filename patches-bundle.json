@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-23T20:07:27",
-  "description": "## 1.0.0 (2026-12-23)\n\n### ✨ New Features\n\n* Add segment skipping, seek bar previews and subtitle sync for Stremio ([f223a96](https://github.com/Viceroyy/stremio-morphe-patches/commit/f223a96afa4789857c3e52a6f1e058e447e8f76e))",
-  "download_url": "https://github.com/Viceroyy/stremio-morphe-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-23T20:35:10",
+  "description": "## [1.1.0](https://github.com/Viceroyy/stremio-morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-23)\n\n### ✨ New Features\n\n* Add `Disable promotions` patch ([e5f35d7](https://github.com/Viceroyy/stremio-morphe-patches/commit/e5f35d76f6160df895a9e311da39a1e4fb4a0e26))\n* Add `Disable update check` patch ([c1ecfa9](https://github.com/Viceroyy/stremio-morphe-patches/commit/c1ecfa95510e38fe077a101bf01698e77727aadd))\n\n### 🚀 Updated App Support\n\n* Support Stremio 2.8.0-beta.2 ([a29ae31](https://github.com/Viceroyy/stremio-morphe-patches/commit/a29ae3173a088709cb6efad42315284a824b557d))",
+  "download_url": "https://github.com/Viceroyy/stremio-morphe-patches/releases/download/v1.1.0/patches-1.1.0.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
