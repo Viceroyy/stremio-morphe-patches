@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/Viceroyy/stremio-morphe-patches/compare/v1.1.0...v1.1.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **Seek bar previews:** Show previews of streams on slow servers ([af2046e](https://github.com/Viceroyy/stremio-morphe-patches/commit/af2046ec171adcb67d4d809f07e804a1f78994d1))
+
 ## [1.1.0](https://github.com/Viceroyy/stremio-morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 ### ✨ New Features
