@@ -89,12 +89,15 @@ final class HttpSource extends MediaDataSource {
     private byte[] download(URL url, long index) throws IOException {
         if (closed) throw new IOException("closed");
         long start = index * BLOCK_BYTES;
+        long end = start + BLOCK_BYTES;
+        // Some servers announce more than they send for a range past the end.
+        if (size >= 0) end = Math.min(end, size);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         boolean complete = false;
         try {
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
-            connection.setRequestProperty("Range", "bytes=" + start + '-' + (start + BLOCK_BYTES - 1));
+            connection.setRequestProperty("Range", "bytes=" + start + '-' + (end - 1));
             // Compressed by the platform otherwise, and a range of that is of no use.
             connection.setRequestProperty("Accept-Encoding", "identity");
             int status = connection.getResponseCode();
@@ -110,12 +113,20 @@ final class HttpSource extends MediaDataSource {
                     if (count < 0) throw new EOFException();
                     read += count;
                 }
-                // The connection can be used again only once its end was seen.
-                complete = in.read() < 0;
+                complete = isAtEnd(in);
             }
             return block;
         } finally {
             if (!complete) connection.disconnect();
+        }
+    }
+
+    /** The connection can be used again only once the end of the response was seen. */
+    private static boolean isAtEnd(InputStream in) {
+        try {
+            return in.read() < 0;
+        } catch (IOException e) {
+            return false; // The block is whole all the same.
         }
     }
 

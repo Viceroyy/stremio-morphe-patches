@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +41,7 @@ public final class PreviewCard {
     private static final int HIDE_DELAY_MS = 500;
     /** Hides the card when a gesture ends without telling the seek bar. */
     private static final int ABANDONED_MS = 4000;
+    private static final int RETRY_MS = 15_000;
     /** A hidden card keeps its decoder, its connection and its frames this long. */
     private static final int IDLE_MS = 30_000;
 
@@ -51,8 +53,9 @@ public final class PreviewCard {
     private static PreviewCard card;
     private static Storyboard storyboard;
     private static String storyboardSource = "";
-    /** A source that cannot be decoded is not tried again. */
+    /** A source that failed is not tried again before {@link #retryAt}. */
     private static String failedSource = "";
+    private static long retryAt;
 
     private final ViewGroup parent;
     private final LinearLayout view;
@@ -117,7 +120,7 @@ public final class PreviewCard {
         if (!Settings.get(Overlay.activity()).previews) return "off";
         String source = PlaybackSession.source();
         if (source.isEmpty()) return "waiting for playback";
-        return source.equals(failedSource) ? "unavailable (this device cannot decode the stream)" : "from the stream";
+        return hasFailed(source) ? "unavailable (the stream could not be read or decoded)" : "from the stream";
     }
 
     private static void remove() {
@@ -131,11 +134,16 @@ public final class PreviewCard {
         storyboardSource = "";
     }
 
+    /** The reason can be the connection, so a failure does not last. */
+    private static boolean hasFailed(String source) {
+        return source.equals(failedSource) && SystemClock.elapsedRealtime() < retryAt;
+    }
+
     private static void prepareStoryboard(double duration) {
         String source = PlaybackSession.source();
         if (source.equals(storyboardSource)) return;
         releaseStoryboard();
-        if (source.isEmpty() || source.equals(failedSource) || !Settings.get(Overlay.activity()).previews) return;
+        if (source.isEmpty() || hasFailed(source) || !Settings.get(Overlay.activity()).previews) return;
 
         storyboardSource = source;
         storyboard = new Storyboard(source, duration, new Storyboard.Listener() {
@@ -147,6 +155,7 @@ public final class PreviewCard {
             @Override
             public void onFailed() {
                 failedSource = source;
+                retryAt = SystemClock.elapsedRealtime() + RETRY_MS;
                 releaseStoryboard();
                 if (card != null) card.image.setVisibility(View.GONE);
             }

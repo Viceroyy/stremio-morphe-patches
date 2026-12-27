@@ -94,15 +94,17 @@ final class FrameGrabber {
     }
 
     private void open() {
-        if (!source.startsWith("http")) {
-            retriever = new MediaMetadataRetriever();
-            retriever.setDataSource(source);
-        } else if (!openHttp()) {
-            // Also reads playlists, and servers without ranges.
-            retriever = new MediaMetadataRetriever();
-            retriever.setDataSource(source, Collections.emptyMap());
-        }
+        boolean remote = source.startsWith("http");
+        if (remote && openHttp()) return;
 
+        retriever = new MediaMetadataRetriever();
+        // The platform's own access also reads playlists, and servers without ranges.
+        if (remote) retriever.setDataSource(source, Collections.emptyMap());
+        else retriever.setDataSource(source);
+        measure();
+    }
+
+    private void measure() {
         int videoWidth = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
         int videoHeight = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
         if (videoWidth <= 0 || videoHeight <= 0) throw new IllegalStateException("No video track");
@@ -118,10 +120,11 @@ final class FrameGrabber {
     private boolean openHttp() {
         try {
             http = new HttpSource(source);
-            if (released) return false;
+            if (released) throw new IllegalStateException("released");
             http.getSize(); // Fails here when the server has no ranges.
             retriever = new MediaMetadataRetriever();
             retriever.setDataSource(http);
+            measure();
             return true;
         } catch (IOException | RuntimeException e) {
             close();

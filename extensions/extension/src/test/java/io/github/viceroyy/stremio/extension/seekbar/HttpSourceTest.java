@@ -16,12 +16,13 @@ import okhttp3.mockwebserver.Dispatcher;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
+import okhttp3.mockwebserver.SocketPolicy;
 import okio.Buffer;
 
 public class HttpSourceTest {
     private static final int BLOCK = HttpSource.BLOCK_BYTES;
 
-    private final byte[] file = new byte[3 * BLOCK + 1000];
+    private byte[] file = new byte[3 * BLOCK + 1000];
     private final MockWebServer server = new MockWebServer();
     private volatile int redirects;
     private volatile boolean expired;
@@ -37,6 +38,8 @@ public class HttpSourceTest {
                         redirects++;
                         expired = false;
                         return new MockResponse().setResponseCode(302).setHeader("Location", server.url("/video"));
+                    case "/overlong":
+                        return overlong(request.getHeader("Range"));
                     case "/plain":
                         return new MockResponse().setBody("no ranges");
                     default:
@@ -54,6 +57,14 @@ public class HttpSourceTest {
         return new MockResponse().setResponseCode(206)
                 .setHeader("Content-Range", "bytes " + from + '-' + (to - 1) + '/' + file.length)
                 .setBody(new Buffer().write(file, from, to - from));
+    }
+
+    /** Announces the whole requested range, and ends the connection where the file ends. */
+    private MockResponse overlong(String range) {
+        String[] ends = range.substring("bytes=".length()).split("-");
+        return part(range)
+                .setHeader("Content-Length", Integer.parseInt(ends[1]) - Integer.parseInt(ends[0]) + 1)
+                .setSocketPolicy(SocketPolicy.DISCONNECT_AT_END);
     }
 
     @After
@@ -97,6 +108,21 @@ public class HttpSourceTest {
         expired = true;
         assertReads(source, 2 * BLOCK, 10);
         assertEquals(2, redirects);
+    }
+
+    @Test
+    public void doesNotAskForMoreThanTheFile() throws Exception {
+        HttpSource source = open("/video");
+        assertReads(source, 0, 10);
+        assertReads(source, file.length - 10, 10);
+        server.takeRequest();
+        assertEquals("bytes=" + 3 * BLOCK + '-' + (file.length - 1), server.takeRequest().getHeader("Range"));
+    }
+
+    @Test
+    public void readsAFileSmallerThanABlockFromAnOverlongAnswer() throws IOException {
+        file = Arrays.copyOf(file, 1000);
+        assertReads(open("/overlong"), 0, 1000);
     }
 
     @Test
