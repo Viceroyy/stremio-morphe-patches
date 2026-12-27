@@ -2,6 +2,7 @@ package io.github.viceroyy.stremio.patches.skip
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.addPatchInterface
@@ -17,6 +18,7 @@ import io.github.viceroyy.stremio.patches.shared.Constants.COMPATIBILITY_STREMIO
 import io.github.viceroyy.stremio.patches.shared.Constants.EXTENSION_PACKAGE
 import io.github.viceroyy.stremio.patches.shared.hasSignature
 import io.github.viceroyy.stremio.patches.shared.indexOfFirst
+import io.github.viceroyy.stremio.patches.shared.instructions
 import io.github.viceroyy.stremio.patches.shared.requireUnchanged
 
 private const val MARKS_CLASS = "$EXTENSION_PACKAGE/seekbar/SeekBarMarks;"
@@ -44,9 +46,14 @@ val skipSegmentsPatch = patch(
         val segmentBox = segment.indexOfFirst("box") { it.getReference<MethodReference>()?.isBox() == true }
             .let { segment.getInstruction(it).getReference<MethodReference>()!! }
 
-        // The first box is the track. Marks go right above it, below the progress and the thumb.
-        val trackIndex = content.indexOfFirst("track") { it.getReference<MethodReference>() == segmentBox }
-        val composerRegister = content.getInstruction<FiveRegisterInstruction>(trackIndex).registerD
+        // The boxes are the track, the buffered part, the played part and the thumb. Marks go right below the thumb.
+        val boxIndices = content.instructions.withIndex()
+            .filter { it.value.getReference<MethodReference>() == segmentBox }
+            .map { it.index }
+        if (boxIndices.size != 4) throw PatchException("Expected 4 boxes in $content but found ${boxIndices.size}")
+        val trackIndex = boxIndices[0]
+        val playedIndex = boxIndices[2]
+        val composerRegister = content.getInstruction<FiveRegisterInstruction>(playedIndex).registerD
         val widthIndex = content.indexOfFirst("track width") { it.opcode == Opcode.INT_TO_FLOAT }
         val widthRegister = content.getInstruction<OneRegisterInstruction>(widthIndex).registerA
         content.requireUnchanged(widthRegister, widthIndex + 1, trackIndex)
@@ -81,10 +88,12 @@ val skipSegmentsPatch = patch(
             )
         }
 
+        // From the end, so the first index stays valid. The width is gone from its register by then.
         content.addInstructions(
-            trackIndex + 1,
-            "invoke-static { v$widthRegister, v$composerRegister }, $MARKS_CLASS->compose(F$COMPOSER_INTERFACE)V"
+            playedIndex + 1,
+            "invoke-static { v$composerRegister }, $MARKS_CLASS->compose($COMPOSER_INTERFACE)V"
         )
+        content.addInstructions(trackIndex + 1, "invoke-static { v$widthRegister }, $MARKS_CLASS->setTrackWidth(F)V")
 
         // The color, after its transparency was applied.
         val colorIndex = segment.indexOfFirst("color") { it.getReference<MethodReference>()?.hasSignature("J", "J", "F") == true } + 1

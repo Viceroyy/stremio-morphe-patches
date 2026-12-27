@@ -23,6 +23,9 @@ public final class SeekBarMarks {
     private static final int IGNORED_ALPHA = 0x59000000; // 35 %
     private static final float MIN_WIDTH_PX = 2;
 
+    /** In pixels. */
+    private static float trackWidth;
+
     // The marks last composed, by index.
     private static float[] starts = new float[8];
     private static float[] widths = new float[8];
@@ -32,14 +35,18 @@ public final class SeekBarMarks {
     private SeekBarMarks() {
     }
 
+    /** Injection point. Called while the seek bar composes, before {@link #compose}. */
+    public static void setTrackWidth(float pixels) {
+        trackWidth = pixels;
+    }
+
     /**
-     * Injection point. Called while the seek bar composes, between its track and its progress.
-     *
-     * @param trackWidth In pixels.
+     * Injection point. Called while the seek bar composes, between its progress and its thumb. Below the
+     * progress, the marks would only show where the video is neither played nor buffered.
      */
-    public static void compose(float trackWidth, ComposeComposer composer) {
+    public static void compose(ComposeComposer composer) {
         composer.patch_startReplaceGroup(GROUP_KEY);
-        measure(trackWidth);
+        measure();
         for (int i = 0; i < count; i++) {
             // The composable skips when its place is unchanged, so a new color needs a new group.
             composer.patch_startReplaceGroup(colors[i]);
@@ -62,7 +69,7 @@ public final class SeekBarMarks {
         return color;
     }
 
-    private static void measure(float trackWidth) {
+    private static void measure() {
         count = 0;
         double duration = PlaybackSession.duration();
         Context context = Overlay.activity();
