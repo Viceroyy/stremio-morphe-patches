@@ -1,3 +1,10 @@
+## [1.1.2](https://github.com/Viceroyy/stremio-morphe-patches/compare/v1.1.1...v1.1.2) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **Seek bar previews:** Show previews of streams from servers that announce a wrong length ([8f31724](https://github.com/Viceroyy/stremio-morphe-patches/commit/8f317241abaca3839f2601417b5da2071ca83661))
+* **Skip segments:** Show segments on the played and buffered parts of the seek bar ([d4f6fb9](https://github.com/Viceroyy/stremio-morphe-patches/commit/d4f6fb9a9255263849b25d8614a118daa664047d))
+
 ## [1.1.1](https://github.com/Viceroyy/stremio-morphe-patches/compare/v1.1.0...v1.1.1) (2026-12-27)
 
 ### 🐛 Bug Fixes
