@@ -95,8 +95,14 @@ public final class PlaybackSession {
         return source;
     }
 
+    /** In seconds, or 0 when unknown. The timer has not seen a video that was paused before it started to play. */
     public static double duration() {
-        return duration;
+        PlayerEngine engine = duration > 0 ? null : engine();
+        return engine == null ? duration : duration(engine);
+    }
+
+    private static double duration(PlayerEngine engine) {
+        return Math.max(0, engine.patch_getDuration() / 1000.0);
     }
 
     /** The segments of the playing video, sorted by start. */
@@ -159,7 +165,7 @@ public final class PlaybackSession {
 
         followVideo();
         position = position(engine);
-        duration = Math.max(0, engine.patch_getDuration() / 1000.0);
+        duration = duration(engine);
         Settings settings = Settings.get(activity);
         long next = TICK_MS;
         if (Features.skipSegments() && nowPlaying != null) {

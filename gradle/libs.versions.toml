@@ -6,12 +6,14 @@ gson = "2.15.0"
 animalsniffer = "2.0.1"
 gummy-bears = "0.16.0"
 junit = "4.13.2"
+mockwebserver = "4.12.0"
 json = "20261213"
 
 [libraries]
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 android-api-signature = { module = "com.toasttab.android:gummy-bears-api-26", version.ref = "gummy-bears" }
 junit = { module = "junit:junit", version.ref = "junit" }
+mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "mockwebserver" }
 json = { module = "org.json:json", version.ref = "json" }
 # Gradle plugins adds the dependency during build, this declaration is here only for dependabot to provide updates.
 #noinspection UnusedVersionCatalogEntry

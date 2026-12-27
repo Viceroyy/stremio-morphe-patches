@@ -43,7 +43,8 @@ final class Storyboard implements FrameGrabber.Callback {
     private final BitSet tried = new BitSet(SLOTS);
 
     private double wanted = Double.NaN;
-    private boolean decoding;
+    /** True as well until the stream is open, so the first frame is the one wanted by then. */
+    private boolean decoding = true;
     private double requested;
     private int misses;
     /** Time of the frame on screen. */
@@ -71,6 +72,12 @@ final class Storyboard implements FrameGrabber.Callback {
     void release() {
         wanted = Double.NaN;
         grabber.release();
+    }
+
+    @Override
+    public void onReady() {
+        decoding = false;
+        pump();
     }
 
     @Override

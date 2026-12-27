@@ -8,6 +8,7 @@ import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.Process;
 
+import java.io.IOException;
 import java.util.Collections;
 
 /**
@@ -20,6 +21,9 @@ final class FrameGrabber {
     private static final int THUMBNAIL_WIDTH = 112;
 
     interface Callback {
+        /** Called on the main thread once the stream is open. */
+        void onReady();
+
         /** Called on the main thread. Both are null when there is no frame at that time. */
         void onFrame(Bitmap frame, Bitmap thumbnail);
 
@@ -37,6 +41,8 @@ final class FrameGrabber {
 
     // Used on the worker only.
     private MediaMetadataRetriever retriever;
+    /** Written on the worker, and closed from the main thread to end a running read. */
+    private volatile HttpSource http;
     private int width;
     private int height;
 
@@ -45,19 +51,27 @@ final class FrameGrabber {
         this.callback = callback;
         thread.start();
         worker = new Handler(thread.getLooper());
+        worker.post(() -> {
+            if (released) return;
+            try {
+                open();
+                answer(callback::onReady);
+            } catch (RuntimeException e) { // What the platform throws for every kind of failure.
+                answer(callback::onFailed);
+            }
+        });
     }
 
-    /** Answers with the keyframe closest to a time in seconds. */
+    /** Answers with the keyframe closest to a time in seconds. Only after {@link Callback#onReady}. */
     void grab(double time) {
         worker.post(() -> {
             if (released) return;
             try {
-                if (retriever == null) open();
                 Bitmap frame = decode(Math.round(time * 1_000_000));
                 Bitmap thumbnail = frame == null ? null : Bitmap.createScaledBitmap(frame,
                         THUMBNAIL_WIDTH, Math.max(1, Math.round((float) THUMBNAIL_WIDTH * height / width)), true);
                 answer(() -> callback.onFrame(frame, thumbnail));
-            } catch (RuntimeException e) { // What the platform throws for every kind of failure.
+            } catch (RuntimeException e) {
                 answer(callback::onFailed);
             }
         });
@@ -65,15 +79,10 @@ final class FrameGrabber {
 
     void release() {
         released = true;
+        HttpSource reading = http;
+        if (reading != null) reading.close();
         worker.post(() -> {
-            if (retriever != null) {
-                try {
-                    retriever.release();
-                } catch (Exception ignored) {
-                    // Declared since API 29, and nothing is left to release.
-                }
-                retriever = null;
-            }
+            close();
             thread.quit();
         });
     }
@@ -85,9 +94,14 @@ final class FrameGrabber {
     }
 
     private void open() {
-        retriever = new MediaMetadataRetriever();
-        if (source.startsWith("http")) retriever.setDataSource(source, Collections.emptyMap());
-        else retriever.setDataSource(source);
+        if (!source.startsWith("http")) {
+            retriever = new MediaMetadataRetriever();
+            retriever.setDataSource(source);
+        } else if (!openHttp()) {
+            // Also reads playlists, and servers without ranges.
+            retriever = new MediaMetadataRetriever();
+            retriever.setDataSource(source, Collections.emptyMap());
+        }
 
         int videoWidth = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
         int videoHeight = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
@@ -99,6 +113,33 @@ final class FrameGrabber {
         height = Math.max(1, turned
                 ? Math.round((float) FRAME_WIDTH * videoWidth / videoHeight)
                 : Math.round((float) FRAME_WIDTH * videoHeight / videoWidth));
+    }
+
+    private boolean openHttp() {
+        try {
+            http = new HttpSource(source);
+            if (released) return false;
+            http.getSize(); // Fails here when the server has no ranges.
+            retriever = new MediaMetadataRetriever();
+            retriever.setDataSource(http);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            close();
+            if (released) throw new IllegalStateException(e);
+            return false;
+        }
+    }
+
+    private void close() {
+        if (http != null) http.close();
+        http = null;
+        if (retriever == null) return;
+        try {
+            retriever.release();
+        } catch (Exception ignored) {
+            // Declared since API 29, and nothing is left to release.
+        }
+        retriever = null;
     }
 
     private int number(int key) {

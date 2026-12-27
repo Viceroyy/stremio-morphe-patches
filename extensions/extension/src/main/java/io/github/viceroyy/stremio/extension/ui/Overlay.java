@@ -39,6 +39,7 @@ public final class Overlay {
     private static float touchX;
     private static float touchY;
     private static long touchTime = Long.MIN_VALUE;
+    private static boolean touched;
 
     private Overlay() {
     }
@@ -57,6 +58,8 @@ public final class Overlay {
         touchX = event.getX();
         touchY = event.getY();
         touchTime = event.getEventTime();
+        int action = event.getActionMasked();
+        touched = action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL;
     }
 
     // ─── State ────────────────────────────────────────────────────────────────
@@ -70,6 +73,11 @@ public final class Overlay {
     /** The last touch as {@code {x, y}} within {@link #root}, or null when it is older than {@code maxAgeMs}. */
     public static float[] recentTouch(long now, int maxAgeMs) {
         return touchTime != Long.MIN_VALUE && now - touchTime <= maxAgeMs ? new float[]{touchX, touchY} : null;
+    }
+
+    /** Whether a finger is on the screen. */
+    public static boolean isTouched() {
+        return touched;
     }
 
     /** The full window layer for overlay views, or null when there is no window to show them in. */

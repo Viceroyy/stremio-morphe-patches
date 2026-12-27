@@ -8,6 +8,7 @@ dependencies {
     compileOnly(project(":extensions:extension:stub"))
     testImplementation(project(":extensions:extension:stub"))
     testImplementation(libs.junit)
+    testImplementation(libs.mockwebserver)
     testImplementation(libs.json) // Android's own is only a stub in local tests.
 }
 

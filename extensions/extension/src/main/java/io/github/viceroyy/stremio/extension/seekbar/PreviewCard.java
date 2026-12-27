@@ -45,6 +45,7 @@ public final class PreviewCard {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Runnable HIDE = PreviewCard::hide;
+    private static final Runnable ABANDON = PreviewCard::hideWhenAbandoned;
     private static final Runnable RETIRE = PreviewCard::release;
 
     private static PreviewCard card;
@@ -73,7 +74,8 @@ public final class PreviewCard {
         }
         MAIN.removeCallbacks(RETIRE);
         MAIN.removeCallbacks(HIDE);
-        MAIN.postDelayed(HIDE, ABANDONED_MS);
+        MAIN.removeCallbacks(ABANDON);
+        MAIN.postDelayed(ABANDON, ABANDONED_MS);
 
         card.showTime(time, duration);
         prepareStoryboard(duration);
@@ -88,7 +90,14 @@ public final class PreviewCard {
         MAIN.postDelayed(HIDE, HIDE_DELAY_MS);
     }
 
+    /** A finger that rests on the bar still wants the frame, which can take a while from a slow server. */
+    private static void hideWhenAbandoned() {
+        if (Overlay.isTouched()) MAIN.postDelayed(ABANDON, HIDE_DELAY_MS);
+        else hide();
+    }
+
     private static void hide() {
+        MAIN.removeCallbacks(ABANDON);
         if (card == null) return;
         card.view.setVisibility(View.GONE);
         if (storyboard != null) storyboard.pause();
@@ -98,6 +107,7 @@ public final class PreviewCard {
     /** Frees everything the card holds. */
     public static void release() {
         MAIN.removeCallbacks(HIDE);
+        MAIN.removeCallbacks(ABANDON);
         MAIN.removeCallbacks(RETIRE);
         releaseStoryboard();
         remove();
